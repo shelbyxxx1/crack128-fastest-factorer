@@ -21,7 +21,13 @@ def is_prime(n):
     d = n - 1
     s = ((n - 1) & -(n - 1)).bit_length() - 1
     d >>= s
-    for a in BASES:
+    if n < 4759123141:
+        bases = (2, 7, 61)
+    elif n < 1152302898747:
+        bases = (2, 3, 5, 7, 11)
+    else:
+        bases = BASES
+    for a in bases:
         a %= n
         if a == 0:
             continue
@@ -96,6 +102,18 @@ def factor(n, out):
                 stack.append(root)
                 stack.append(root)
                 continue
+            if m > 1000000000:
+                guess = round(m ** (1 / 3))
+                for cand in (guess - 2, guess - 1, guess, guess + 1, guess + 2):
+                    if cand > 1 and cand * cand * cand == m:
+                        stack.append(cand)
+                        stack.append(cand)
+                        stack.append(cand)
+                        break
+                else:
+                    cand = 0
+                if cand:
+                    continue
             if is_prime(m):
                 out.append(m)
                 continue
